@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIR Nasca — Sistema Integral de Riego</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;color:#1a2332;font-size:13px}
+:root{
+  --pri:#1a5276;--pri-d:#0f3460;--pri-l:#2980b9;--pri-bg:#eaf1fb;
+  --acc:#1abc9c;--acc-d:#0e8c72;
+  --red:#e74c3c;--ora:#f39c12;--grn:#27ae60;
+  --sw:220px;--hh:52px;
+  --g0:#f8fafc;--g1:#f1f5f9;--g2:#e2e8f0;--g3:#cbd5e1;--g4:#94a3b8;--g6:#475569;--g7:#334155;--g8:#1e293b;
+  --wh:#fff;--sh:0 1px 3px rgba(0,0,0,.1)
+}
+.app{display:flex;height:100vh;overflow:hidden;background:var(--g1)}
+.sb{width:var(--sw);background:var(--pri-d);color:#e8edf5;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-badge{display:inline-block;background:var(--acc);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;margin-bottom:5px;letter-spacing:1px}
+.sb-title{font-size:12px;font-weight:700;color:#fff;line-height:1.3}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+.nav-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:1.5px;padding:10px 14px 3px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:12px;color:rgba(255,255,255,.65);transition:all .15s;border-left:3px solid transparent}
+.ni:hover{background:rgba(255,255,255,.07);color:#fff}
+.ni.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:var(--acc);font-weight:600}
+.ni .ico{width:15px;text-align:center;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hdr{height:var(--hh);background:var(--wh);border-bottom:1px solid var(--g2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.hdr-title{font-size:14px;font-weight:600;color:var(--g8)}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.ubadge{display:flex;align-items:center;gap:7px;padding:4px 10px;background:var(--pri-bg);border-radius:20px;font-size:11px;color:var(--pri);font-weight:600}
+.rtag{background:var(--pri);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--grn);display:inline-block}
+.content{flex:1;overflow-y:auto;padding:20px;background:var(--g1)}
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.pg-title{font-size:18px;font-weight:700;color:var(--g8)}
+.pg-sub{font-size:11px;color:var(--g4);margin-top:2px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:5px;border:none;cursor:pointer;font-size:11px;font-weight:600;transition:all .15s;white-space:nowrap}
+.bp{background:var(--pri);color:#fff}.bp:hover{background:var(--pri-l)}
+.bs{background:var(--grn);color:#fff}.bs:hover{background:#219a52}
+.bd{background:var(--red);color:#fff}.bd:hover{background:#c0392b}
+.bo{background:transparent;color:var(--pri);border:1px solid var(--pri)}.bo:hover{background:var(--pri-bg)}
+.bw{background:var(--ora);color:#fff}
+.bg2{background:var(--g6);color:#fff}
+.btn-sm{padding:3px 9px;font-size:10px}
+.card{background:var(--wh);border-radius:8px;box-shadow:var(--sh);border:1px solid var(--g2)}
+.cb{padding:14px 18px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--wh);border-radius:8px;padding:14px 16px;box-shadow:var(--sh);border-left:4px solid var(--pri)}
+.sc.grn{border-left-color:var(--grn)}.sc.red{border-left-color:var(--red)}.sc.ora{border-left-color:var(--ora)}.sc.acc{border-left-color:var(--acc)}.sc.g6{border-left-color:var(--g6)}
+.sl{font-size:10px;color:var(--g4);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.sv{font-size:24px;font-weight:700;color:var(--g8);margin:3px 0 1px}
+.ss{font-size:10px;color:var(--g4)}
+.tc{background:var(--wh);border-radius:8px;box-shadow:var(--sh);overflow:hidden}
+.th2{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--g2);flex-wrap:wrap;gap:8px}
+.sb2{display:flex;align-items:center;gap:7px;background:var(--g1);border:1px solid var(--g2);border-radius:5px;padding:5px 10px}
+.sb2 input{border:none;background:transparent;outline:none;font-size:12px;color:var(--g7);width:180px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--g0);padding:8px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--g2)}
+td{padding:8px 12px;font-size:12px;color:var(--g7);border-bottom:1px solid var(--g1)}
+tr:hover td{background:var(--g0)}
+.bdg{display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.ba{background:#d1fae5;color:#065f46}.bi{background:#fee2e2;color:#991b1b}.bp2{background:#fef3c7;color:#92400e}.bpd{background:#d1fae5;color:#065f46}.bov{background:#fee2e2;color:#991b1b}.bbl{background:#dbeafe;color:#1e40af}.bpu{background:#ede9fe;color:#5b21b6}.bmt{background:#fef3c7;color:#78350f}
+.acts{display:flex;gap:3px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:var(--wh);border-radius:10px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--g2)}
+.mhdr h3{font-size:15px;font-weight:700;color:var(--g8)}
+.mbody{padding:20px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--g6);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.fg input,.fg select,.fg textarea{width:100%;padding:7px 10px;border:1px solid var(--g3);border-radius:5px;font-size:12px;color:var(--g8);outline:none;background:var(--wh);transition:border .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--pri)}
+.fg textarea{resize:vertical;min-height:70px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--g2)}
+.loading{text-align:center;padding:40px;color:var(--g4)}
+.spin{display:inline-block;width:28px;height:28px;border:3px solid var(--g2);border-top-color:var(--pri);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:40px;color:var(--g4);font-size:13px}
+.alert{padding:10px 14px;border-radius:6px;font-size:12px;margin-bottom:12px}
+.alert-ok{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--g2);margin-bottom:16px}
+.tab{padding:8px 16px;cursor:pointer;font-size:12px;font-weight:600;color:var(--g4);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab.active{color:var(--pri);border-bottom-color:var(--pri)}
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fd{padding:10px 12px;background:var(--g1);border-radius:6px}
+.fd-lbl{font-size:10px;color:var(--g4);font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.fd-val{font-size:12px;color:var(--g8);font-weight:500}
+.cmp-bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+.cmp-bar-track{flex:1;height:8px;background:var(--g2);border-radius:4px;overflow:hidden}
+.cmp-bar-fill{height:100%;border-radius:4px;background:var(--acc)}
+.cmp-bar-fill.warn{background:var(--ora)}
+.cmp-bar-fill.bad{background:var(--red)}
+.login-wrap{display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#0f3460 0%,#1a5276 60%,#1abc9c 100%)}
+.login-box{background:var(--wh);border-radius:12px;padding:36px 40px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-badge{display:inline-block;background:var(--acc);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:1px;margin-bottom:8px}
+.login-title{font-size:20px;font-weight:700;color:var(--pri-d)}
+.login-sub{font-size:11px;color:var(--g4);margin-top:3px}
+.login-btn{width:100%;padding:10px;background:var(--pri);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;transition:background .15s}
+.login-btn:hover{background:var(--pri-l)}
+.login-btn:disabled{background:var(--g4);cursor:not-allowed}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.rec-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g1)}
+.rec-row:last-child{border:none}
+.supabase-indicator{font-size:10px;color:var(--g4);display:flex;align-items:center;gap:4px}
+.no-results{text-align:center;padding:32px;color:var(--g4);font-style:italic}
+@media(max-width:768px){.sb{display:none}.stat-grid{grid-template-columns:1fr 1fr}.dash-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useCallback}=React;
+const SB_URL='https://wqgubqimijyzmfdjiuef.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndxZ3VicWltaWp5em1mZGppdWVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI2NjcyMTIsImV4cCI6MjA1ODI0MzIxMn0.Jc9dnLvlTEUaKGz0R4aiFEIuDixxgc8-wq39WFX28rw';
+async function sbFetch(path,opts={}){
+  const r=await fetch(`${SB_URL}/rest/v1/${path}`,{
+    headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})},
+    ...opts
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||r.statusText)}
+  const txt=await r.text();return txt?JSON.parse(txt):[];
+}
+const db={
+  get:(t,q='')=>sbFetch(`${t}?${q}&order=id.asc`),
+  post:(t,d)=>sbFetch(t,{method:'POST',body:JSON.stringify(d)}),
+  patch:(t,id,d)=>sbFetch(`${t}?id=eq.${id}`,{method:'PATCH',body:JSON.stringify(d)}),
+};
+const fmt=(n,d=2)=>n!=null?Number(n).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fmtCur=(n)=>`S/ ${fmt(n)}`;
+const fmtDate=(s)=>s?new Date(s).toLocaleDateString('es-PE'):'—';
+const now=()=>new Date().toISOString().split('T')[0];
+function Badge({v,map}){const cfg=map?.[v]||{cls:'bbl',txt:v||'—'};return <span className={`bdg ${cfg.cls}`}>{cfg.txt}</span>;}
+const estadoRegMap={activo:{cls:'ba',txt:'Activo'},inactivo:{cls:'bi',txt:'Inactivo'},suspendido:{cls:'bmt',txt:'Suspendido'}};
+const estadoCanalMap={activo:{cls:'ba',txt:'Activo'},inactivo:{cls:'bi',txt:'Inactivo'},mantenimiento:{cls:'bmt',txt:'Mantenimiento'}};
+const estadoDeudaMap={pendiente:{cls:'bp2',txt:'Pendiente'},pagado:{cls:'ba',txt:'Pagado'},parcial:{cls:'bbl',txt:'Parcial'},anulado:{cls:'bi',txt:'Anulado'}};
+const tipoCanMap={principal:{cls:'bbl',txt:'Principal'},secundario:{cls:'bpu',txt:'Secundario'},lateral:{cls:'ba',txt:'Lateral'},acequia:{cls:'bmt',txt:'Acequia'}};
+const medPagoMap={efectivo:{cls:'ba',txt:'Efectivo'},transferencia:{cls:'bbl',txt:'Transferencia'},deposito:{cls:'bpu',txt:'Depósito'},cheque:{cls:'bmt',txt:'Cheque'}};
+function Modal({title,onClose,children,wide}){
+  return <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal" style={wide?{maxWidth:760}:{}}><div className="mhdr"><h3>{title}</h3><button className="btn bg2 btn-sm" onClick={onClose}>✕ Cerrar</button></div>{children}</div>
+  </div>;
+}
+function Login({onLogin}){
+  const[u,setU]=useState('');const[p,setP]=useState('');const[err,setErr]=useState('');const[ld,setLd]=useState(false);
+  const handle=async()=>{
+    if(!u||!p){setErr('Ingrese usuario y contraseña');return}
+    setLd(true);setErr('');
+    try{
+      const rows=await db.get('usuarios',`username=eq.${encodeURIComponent(u)}&select=*,roles(*)`);
+      if(!rows.length){setErr('Usuario no encontrado');setLd(false);return}
+      const usr=rows[0];
+      if(!usr.activo){setErr('Usuario inactivo');setLd(false);return}
+      if(p!=='nasca2024'){setErr('Contraseña incorrecta. Use: nasca2024');setLd(false);return}
+      await db.patch('usuarios',usr.id,{ultimo_acceso:new Date().toISOString()}).catch(()=>{});
+      onLogin(usr);
+    }catch(e){setErr('Error: '+e.message);setLd(false)}
+  };
+  return <div className="login-wrap">
+    <div className="login-box">
+      <div className="login-logo">
+        <div className="login-badge">SIR NASCA</div>
+        <div className="login-title">Sistema Integral de Riego</div>
+        <div className="login-sub">Junta de Usuarios de Riego Nasca — Ica, Perú</div>
+      </div>
+      {err&&<div className="alert alert-err">{err}</div>}
+      <div className="fg"><label>Usuario</label><input value={u} onChange={e=>setU(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handle()} placeholder="Ej: admin"/></div>
+      <div className="fg"><label>Contraseña</label><input type="password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handle()} placeholder="••••••••"/></div>
+      <button className="login-btn" onClick={handle} disabled={ld}>{ld?'Ingresando...':'Ingresar al Sistema'}</button>
+      <div style={{marginTop:14,padding:10,background:'#f0f9ff',borderRadius:6,fontSize:10,color:'#0369a1'}}>
+        <strong>Usuarios:</strong> admin / mtorres / jhuanca / rmamani / pccoa<br/>
+        <strong>Contraseña:</strong> nasca2024
+      </div>
+    </div>
+  </div>;
+}
+function Dashboard({user}){
+  const[s,setS]=useState({regantes:0,parcelas:0,canales:0,tomas:0,deudaPendiente:0,recaudacion:0,pagosRecientes:[],deudores:[]});
+  const[ld,setLd]=useState(true);
+  useEffect(()=>{
+    Promise.all([
+      db.get('regantes','select=id,estado'),db.get('parcelas','select=id'),db.get('canales','select=id'),db.get('tomas_agua','select=id'),
+      db.get('deudas','select=total,estado'),
+      db.get('pagos','select=monto_pagado,fecha_pago,numero_recibo,regantes(nombres,apellidos,razon_social)&order=created_at.desc&limit=5'),
+      db.get('deudas','select=total,regantes(codigo,nombres,apellidos,razon_social)&estado=eq.pendiente&total=gte.1')
+    ]).then(([reg,par,can,tom,deu,pagos,deudores])=>{
+      const pendiente=deu.filter(d=>d.estado==='pendiente').reduce((a,d)=>a+Number(d.total||0),0);
+      const recaudacion=deu.filter(d=>d.estado==='pagado').reduce((a,d)=>a+Number(d.total||0),0);
+      setS({regantes:reg.filter(r=>r.estado==='activo').length,parcelas:par.length,canales:can.length,tomas:tom.length,deudaPendiente:pendiente,recaudacion,pagosRecientes:pagos,deudores});
+      setLd(false);
+    }).catch(()=>setLd(false));
+  },[]);
+  if(ld)return <div className="loading"><div className="spin"/><div>Cargando...</div></div>;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Dashboard</div><div className="pg-sub">Bienvenido, {user.nombre} · {user.roles?.nombre}</div></div>
+    <div className="supabase-indicator"><span className="conn-dot"/> Conectado a Supabase</div></div>
+    <div className="stat-grid">
+      <div className="sc"><div className="sl">Regantes activos</div><div className="sv">{s.regantes}</div></div>
+      <div className="sc acc"><div className="sl">Parcelas</div><div className="sv">{s.parcelas}</div></div>
+      <div className="sc grn"><div className="sl">Canales</div><div className="sv">{s.canales}</div></div>
+      <div className="sc g6"><div className="sl">Tomas de agua</div><div className="sv">{s.tomas}</div></div>
+      <div className="sc grn"><div className="sl">Recaudación total</div><div className="sv">{fmtCur(s.recaudacion)}</div></div>
+      <div className="sc red"><div className="sl">Deuda pendiente</div><div className="sv">{fmtCur(s.deudaPendiente)}</div></div>
+    </div>
+    <div className="dash-grid">
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>Últimos pagos</div>
+        {s.pagosRecientes.length===0?<div className="empty">Sin pagos</div>:s.pagosRecientes.map((p,i)=>{
+          const nom=p.regantes?.razon_social||(p.regantes?.nombres+' '+p.regantes?.apellidos)||'—';
+          return <div key={i} className="rec-row"><div><div style={{fontSize:12,fontWeight:600}}>{nom}</div><div style={{fontSize:10,color:'var(--g4)'}}>{p.numero_recibo} · {fmtDate(p.fecha_pago)}</div></div><div style={{fontWeight:700,color:'var(--grn)'}}>{fmtCur(p.monto_pagado)}</div></div>;
+        })}</div></div>
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>Deudores pendientes</div>
+        {s.deudores.length===0?<div className="empty">Sin deudores</div>:s.deudores.slice(0,6).map((d,i)=>{
+          const nom=d.regantes?.razon_social||(d.regantes?.nombres+' '+d.regantes?.apellidos)||'—';
+          return <div key={i} className="rec-row"><div><div style={{fontSize:12,fontWeight:600}}>{nom}</div><div style={{fontSize:10,color:'var(--g4)'}}>{d.regantes?.codigo}</div></div><div style={{fontWeight:700,color:'var(--red)'}}>{fmtCur(d.total)}</div></div>;
+        })}</div></div>
+    </div>
+  </div>;
+}
+function Regantes(){
+  const[data,setData]=useState([]);const[ld,setLd]=useState(true);const[q,setQ]=useState('');
+  const[modal,setModal]=useState(null);const[form,setForm]=useState({});const[saving,setSaving]=useState(false);
+  const[msg,setMsg]=useState(null);const[ficha,setFicha]=useState(null);const[parcelas,setParcelas]=useState([]);
+  const load=useCallback(async()=>{setLd(true);try{setData(await db.get('regantes','select=*'));}catch(e){setMsg({t:'e',v:'Error: '+e.message})}setLd(false);},[]);
+  useEffect(()=>{load();},[load]);
+  const filtered=data.filter(r=>{if(!q)return true;const s=q.toLowerCase();return (r.dni_ruc||'').includes(s)||(r.nombres||'').toLowerCase().includes(s)||(r.apellidos||'').toLowerCase().includes(s)||(r.codigo||'').toLowerCase().includes(s)||(r.razon_social||'').toLowerCase().includes(s);});
+  const openFicha=async(r)=>{setFicha({...r,tab:'datos'});setParcelas(await db.get('parcelas',`regante_id=eq.${r.id}&select=*`).catch(()=>[]))};
+  const save=async()=>{
+    if(!form.codigo||!form.dni_ruc){setMsg({t:'e',v:'Código y DNI son requeridos'});return}
+    setSaving(true);
+    try{modal==='new'?await db.post('regantes',form):await db.patch('regantes',form.id,form);setMsg({t:'o',v:'Regante guardado'});setModal(null);load();}
+    catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  const F=({lbl,k,type='text',opts})=><div className="fg"><label>{lbl}</label>
+    {opts?<select value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}><option value="">— Seleccionar —</option>{opts.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select>
+    :<input type={type} value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}/>}</div>;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Padrón de Regantes</div><div className="pg-sub">{data.length} registrados</div></div>
+    <button className="btn bp" onClick={()=>{setForm({estado:'activo',codigo:`REG-${String(data.length+1).padStart(3,'0')}`});setModal('new')}}>+ Nuevo Regante</button></div>
+    {msg&&<div className={`alert alert-${msg.t==='o'?'ok':'err'}`}>{msg.v}<button style={{float:'right',background:'none',border:'none',cursor:'pointer'}} onClick={()=>setMsg(null)}>✕</button></div>}
+    <div className="tc">
+      <div className="th2"><div className="sb2"><span>🔍</span><input placeholder="Buscar por DNI, nombre, código..." value={q} onChange={e=>setQ(e.target.value)}/></div><div style={{fontSize:11,color:'var(--g4)'}}>Mostrando {filtered.length} de {data.length}</div></div>
+      {ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Código</th><th>DNI/RUC</th><th>Nombre / Razón Social</th><th>Comisión</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>{filtered.map(r=><tr key={r.id}>
+        <td><strong>{r.codigo}</strong></td><td>{r.dni_ruc}</td>
+        <td>{r.razon_social||`${r.nombres||''} ${r.apellidos||''}`.trim()}</td>
+        <td>{r.comision||'—'}</td><td>{r.telefono||'—'}</td>
+        <td><Badge v={r.estado} map={estadoRegMap}/></td>
+        <td><div className="acts">
+          <button className="btn bbl btn-sm" onClick={()=>openFicha(r)}>👁 Ver</button>
+          <button className="btn bo btn-sm" onClick={()=>{setForm({...r});setModal('edit')}}>✏️</button>
+          <button className={`btn btn-sm ${r.estado==='activo'?'bd':'bs'}`} onClick={async()=>{await db.patch('regantes',r.id,{estado:r.estado==='activo'?'inactivo':'activo'});load();}}>{r.estado==='activo'?'Desact.':'Activar'}</button>
+        </div></td>
+      </tr>)}</tbody></table>}
+    </div>
+    {(modal==='new'||modal==='edit')&&<Modal title={modal==='new'?'Nuevo Regante':'Editar Regante'} onClose={()=>setModal(null)}>
+      <div className="mbody">
+        <div className="fg-row"><F lbl="Código *" k="codigo"/><F lbl="DNI / RUC *" k="dni_ruc"/></div>
+        <div className="fg-row"><F lbl="Nombres" k="nombres"/><F lbl="Apellidos" k="apellidos"/></div>
+        <F lbl="Razón Social" k="razon_social"/>
+        <div className="fg-row"><F lbl="Teléfono" k="telefono"/><F lbl="Correo" k="correo" type="email"/></div>
+        <F lbl="Dirección" k="direccion"/>
+        <div className="fg-row">
+          <F lbl="Comisión" k="comision" opts={[{v:'Comisión Central',l:'Comisión Central'},{v:'Comisión El Angulo',l:'Comisión El Angulo'},{v:'Comisión Vista Alegre',l:'Comisión Vista Alegre'},{v:'Comisión La Huayca',l:'Comisión La Huayca'},{v:'Comisión San Carlos',l:'Comisión San Carlos'}]}/>
+          <F lbl="Comité" k="comite" opts={[{v:'Comité 01',l:'Comité 01'},{v:'Comité 02',l:'Comité 02'},{v:'Comité 03',l:'Comité 03'},{v:'Comité 04',l:'Comité 04'},{v:'Comité 05',l:'Comité 05'}]}/>
+        </div>
+        <F lbl="Estado" k="estado" opts={[{v:'activo',l:'Activo'},{v:'inactivo',l:'Inactivo'},{v:'suspendido',l:'Suspendido'}]}/>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bp" onClick={save} disabled={saving}>{saving?'Guardando...':'💾 Guardar'}</button></div>
+    </Modal>}
+    {ficha&&<Modal title={`Ficha: ${ficha.razon_social||ficha.nombres+' '+ficha.apellidos}`} onClose={()=>setFicha(null)} wide>
+      <div className="mbody">
+        <div className="tabs"><div className={`tab ${ficha.tab==='datos'?'active':''}`} onClick={()=>setFicha(f=>({...f,tab:'datos'}))}>Datos</div><div className={`tab ${ficha.tab==='parcelas'?'active':''}`} onClick={()=>setFicha(f=>({...f,tab:'parcelas'}))}>Parcelas ({parcelas.length})</div></div>
+        {ficha.tab==='datos'&&<div className="ficha">{[['Código',ficha.codigo],['DNI/RUC',ficha.dni_ruc],['Nombres',ficha.nombres||'—'],['Apellidos',ficha.apellidos||'—'],['Razón Social',ficha.razon_social||'—'],['Teléfono',ficha.telefono||'—'],['Correo',ficha.correo||'—'],['Comisión',ficha.comision||'—'],['Comité',ficha.comite||'—'],['Estado',ficha.estado],['Dirección',ficha.direccion||'—'],['Observaciones',ficha.observaciones||'—']].map(([l,v])=><div key={l} className="fd"><div className="fd-lbl">{l}</div><div className="fd-val">{v}</div></div>)}</div>}
+        {ficha.tab==='parcelas'&&(parcelas.length===0?<div className="empty">Sin parcelas</div>:<table><thead><tr><th>Código</th><th>Predio</th><th>Área (ha)</th><th>Cultivo</th><th>Estado</th></tr></thead><tbody>{parcelas.map(p=><tr key={p.id}><td>{p.codigo}</td><td>{p.nombre_predio||'—'}</td><td>{fmt(p.area_total)}</td><td>{p.cultivo_principal||'—'}</td><td><Badge v={p.estado} map={estadoRegMap}/></td></tr>)}</tbody></table>)}
+      </div>
+    </Modal>}
+  </div>;
+}
+function Parcelas(){
+  const[data,setData]=useState([]);const[regantes,setRegantes]=useState([]);const[canales,setCanales]=useState([]);const[tomas,setTomas]=useState([]);
+  const[ld,setLd]=useState(true);const[q,setQ]=useState('');const[modal,setModal]=useState(null);const[form,setForm]=useState({});const[saving,setSaving]=useState(false);const[msg,setMsg]=useState(null);
+  const load=useCallback(async()=>{setLd(true);try{const[p,r,c,t]=await Promise.all([db.get('parcelas','select=*,regantes(codigo,nombres,apellidos,razon_social),canales(nombre),tomas_agua(nombre)'),db.get('regantes','select=id,codigo,nombres,apellidos,razon_social&estado=eq.activo'),db.get('canales','select=id,codigo,nombre'),db.get('tomas_agua','select=id,codigo,nombre')]);setData(p);setRegantes(r);setCanales(c);setTomas(t);}catch(e){setMsg({t:'e',v:e.message})}setLd(false);},[]);
+  useEffect(()=>{load();},[load]);
+  const filtered=data.filter(p=>{if(!q)return true;const s=q.toLowerCase();return (p.codigo||'').toLowerCase().includes(s)||(p.sector||'').toLowerCase().includes(s)||(p.nombre_predio||'').toLowerCase().includes(s);});
+  const save=async()=>{
+    if(!form.codigo){setMsg({t:'e',v:'El código es requerido'});return}
+    setSaving(true);
+    try{const d={...form};delete d.regantes;delete d.canales;delete d.tomas_agua;modal==='new'?await db.post('parcelas',d):await db.patch('parcelas',form.id,d);setMsg({t:'o',v:'Parcela guardada'});setModal(null);load();}
+    catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  const F=({lbl,k,type='text',opts})=><div className="fg"><label>{lbl}</label>
+    {opts?<select value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}><option value="">— Seleccionar —</option>{opts.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select>
+    :<input type={type} value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}/>}</div>;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Parcelas</div><div className="pg-sub">{data.length} registradas</div></div><button className="btn bp" onClick={()=>{setForm({estado:'activo',codigo:`PAR-${String(data.length+1).padStart(3,'0')}`});setModal('new')}}>+ Nueva Parcela</button></div>
+    {msg&&<div className={`alert alert-${msg.t==='o'?'ok':'err'}`}>{msg.v}<button style={{float:'right',background:'none',border:'none',cursor:'pointer'}} onClick={()=>setMsg(null)}>✕</button></div>}
+    <div className="tc">
+      <div className="th2"><div className="sb2"><span>🔍</span><input placeholder="Buscar..." value={q} onChange={e=>setQ(e.target.value)}/></div></div>
+      {ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Código</th><th>Predio</th><th>Regante</th><th>Sector</th><th>Área total</th><th>Cultivo</th><th>Canal</th><th>Estado</th><th>Acc.</th></tr></thead>
+      <tbody>{filtered.map(p=><tr key={p.id}><td><strong>{p.codigo}</strong></td><td>{p.nombre_predio||'—'}</td><td style={{fontSize:11}}>{p.regantes?.razon_social||(p.regantes?.nombres+' '+p.regantes?.apellidos)||'—'}</td><td>{p.sector||'—'}</td><td>{fmt(p.area_total)} ha</td><td>{p.cultivo_principal||'—'}</td><td style={{fontSize:11}}>{p.canales?.nombre||'—'}</td><td><Badge v={p.estado} map={estadoRegMap}/></td><td><button className="btn bo btn-sm" onClick={()=>{setForm({...p,regante_id:p.regante_id,canal_id:p.canal_id,toma_id:p.toma_id});setModal('edit')}}>✏️</button></td></tr>)}</tbody></table>}
+    </div>
+    {(modal==='new'||modal==='edit')&&<Modal title={modal==='new'?'Nueva Parcela':'Editar Parcela'} onClose={()=>setModal(null)} wide>
+      <div className="mbody">
+        <div className="fg-row"><F lbl="Código *" k="codigo"/><F lbl="Nombre del predio" k="nombre_predio"/></div>
+        <div className="fg"><label>Regante titular</label><select value={form.regante_id||''} onChange={e=>setForm(p=>({...p,regante_id:e.target.value||null}))}><option value="">— Seleccionar —</option>{regantes.map(r=><option key={r.id} value={r.id}>{r.codigo} — {r.razon_social||(r.nombres+' '+r.apellidos)}</option>)}</select></div>
+        <div className="fg-row"><F lbl="Sector" k="sector"/><F lbl="Ubicación" k="ubicacion"/></div>
+        <div className="fg-row"><F lbl="Área total (ha)" k="area_total" type="number"/><F lbl="Área bajo riego (ha)" k="area_bajo_riego" type="number"/></div>
+        <div className="fg-row"><F lbl="Unidad catastral" k="unidad_catastral"/><F lbl="Cultivo principal" k="cultivo_principal"/></div>
+        <div className="fg-row">
+          <div className="fg"><label>Canal</label><select value={form.canal_id||''} onChange={e=>setForm(p=>({...p,canal_id:e.target.value||null}))}><option value="">— Seleccionar —</option>{canales.map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nombre}</option>)}</select></div>
+          <div className="fg"><label>Toma de agua</label><select value={form.toma_id||''} onChange={e=>setForm(p=>({...p,toma_id:e.target.value||null}))}><option value="">— Seleccionar —</option>{tomas.map(t=><option key={t.id} value={t.id}>{t.codigo} — {t.nombre}</option>)}</select></div>
+        </div>
+        <F lbl="Estado" k="estado" opts={[{v:'activo',l:'Activo'},{v:'inactivo',l:'Inactivo'}]}/>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bp" onClick={save} disabled={saving}>{saving?'Guardando...':'💾 Guardar'}</button></div>
+    </Modal>}
+  </div>;
+}
+function Canales(){
+  const[data,setData]=useState([]);const[ld,setLd]=useState(true);const[q,setQ]=useState('');
+  const[modal,setModal]=useState(null);const[form,setForm]=useState({});const[saving,setSaving]=useState(false);const[msg,setMsg]=useState(null);
+  const load=useCallback(async()=>{setLd(true);try{setData(await db.get('canales','select=*'));}catch(e){setMsg({t:'e',v:e.message})}setLd(false);},[]);
+  useEffect(()=>{load();},[load]);
+  const filtered=data.filter(c=>!q||c.nombre?.toLowerCase().includes(q.toLowerCase())||c.codigo?.toLowerCase().includes(q.toLowerCase()));
+  const save=async()=>{
+    if(!form.codigo||!form.nombre){setMsg({t:'e',v:'Código y nombre requeridos'});return}
+    setSaving(true);
+    try{modal==='new'?await db.post('canales',form):await db.patch('canales',form.id,form);setMsg({t:'o',v:'Canal guardado'});setModal(null);load();}
+    catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  const F=({lbl,k,type='text',opts})=><div className="fg"><label>{lbl}</label>
+    {opts?<select value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}>{opts.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select>
+    :<input type={type} value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}/>}</div>;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Canales de Riego</div><div className="pg-sub">{data.length} registrados</div></div><button className="btn bp" onClick={()=>{setForm({estado:'activo',tipo:'principal',codigo:`CAN-${String(data.length+1).padStart(3,'0')}`});setModal('new')}}>+ Nuevo Canal</button></div>
+    {msg&&<div className={`alert alert-${msg.t==='o'?'ok':'err'}`}>{msg.v}<button style={{float:'right',background:'none',border:'none',cursor:'pointer'}} onClick={()=>setMsg(null)}>✕</button></div>}
+    <div className="tc">
+      <div className="th2"><div className="sb2"><span>🔍</span><input placeholder="Buscar canal..." value={q} onChange={e=>setQ(e.target.value)}/></div></div>
+      {ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Comisión</th><th>Long. (km)</th><th>Caudal (m³/s)</th><th>Estado</th><th>Acc.</th></tr></thead>
+      <tbody>{filtered.map(c=><tr key={c.id}><td><strong>{c.codigo}</strong></td><td>{c.nombre}</td><td><Badge v={c.tipo} map={tipoCanMap}/></td><td style={{fontSize:11}}>{c.comision_responsable||'—'}</td><td>{fmt(c.longitud_estimada)}</td><td>{fmt(c.caudal_maximo)}</td><td><Badge v={c.estado} map={estadoCanalMap}/></td><td><button className="btn bo btn-sm" onClick={()=>{setForm({...c});setModal('edit')}}>✏️</button></td></tr>)}</tbody></table>}
+    </div>
+    {(modal==='new'||modal==='edit')&&<Modal title={modal==='new'?'Nuevo Canal':'Editar Canal'} onClose={()=>setModal(null)}>
+      <div className="mbody">
+        <div className="fg-row"><F lbl="Código *" k="codigo"/><F lbl="Nombre *" k="nombre"/></div>
+        <div className="fg-row"><F lbl="Tipo" k="tipo" opts={[{v:'principal',l:'Principal'},{v:'secundario',l:'Secundario'},{v:'lateral',l:'Lateral'},{v:'acequia',l:'Acequia'}]}/><F lbl="Estado" k="estado" opts={[{v:'activo',l:'Activo'},{v:'inactivo',l:'Inactivo'},{v:'mantenimiento',l:'Mantenimiento'}]}/></div>
+        <F lbl="Comisión responsable" k="comision_responsable"/>
+        <div className="fg-row"><F lbl="Longitud (km)" k="longitud_estimada" type="number"/><F lbl="Caudal máx. (m³/s)" k="caudal_maximo" type="number"/></div>
+        <div className="fg-row"><F lbl="Ubicación inicial" k="ubicacion_inicial"/><F lbl="Ubicación final" k="ubicacion_final"/></div>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bp" onClick={save} disabled={saving}>{saving?'Guardando...':'💾 Guardar'}</button></div>
+    </Modal>}
+  </div>;
+}
+function Tomas(){
+  const[data,setData]=useState([]);const[canales,setCanales]=useState([]);const[ld,setLd]=useState(true);const[q,setQ]=useState('');
+  const[modal,setModal]=useState(null);const[form,setForm]=useState({});const[saving,setSaving]=useState(false);const[msg,setMsg]=useState(null);
+  const load=useCallback(async()=>{setLd(true);try{const[t,c]=await Promise.all([db.get('tomas_agua','select=*,canales(nombre)'),db.get('canales','select=id,codigo,nombre')]);setData(t);setCanales(c);}catch(e){setMsg({t:'e',v:e.message})}setLd(false);},[]);
+  useEffect(()=>{load();},[load]);
+  const filtered=data.filter(t=>!q||t.nombre?.toLowerCase().includes(q.toLowerCase())||t.codigo?.toLowerCase().includes(q.toLowerCase()));
+  const save=async()=>{
+    if(!form.codigo||!form.nombre){setMsg({t:'e',v:'Código y nombre requeridos'});return}
+    setSaving(true);
+    try{const d={...form};delete d.canales;modal==='new'?await db.post('tomas_agua',d):await db.patch('tomas_agua',form.id,d);setMsg({t:'o',v:'Toma guardada'});setModal(null);load();}
+    catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  const F=({lbl,k,type='text',opts})=><div className="fg"><label>{lbl}</label>
+    {opts?<select value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}><option value="">— Seleccionar —</option>{opts.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select>
+    :<input type={type} value={form[k]||''} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))}/>}</div>;
+  const pct=(m,a)=>a>0?Math.min(100,Math.round((m/a)*100)):0;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Tomas de Agua</div><div className="pg-sub">{data.length} registradas</div></div><button className="btn bp" onClick={()=>{setForm({estado:'activo',codigo:`TOM-${String(data.length+1).padStart(3,'0')}`});setModal('new')}}>+ Nueva Toma</button></div>
+    {msg&&<div className={`alert alert-${msg.t==='o'?'ok':'err'}`}>{msg.v}<button style={{float:'right',background:'none',border:'none',cursor:'pointer'}} onClick={()=>setMsg(null)}>✕</button></div>}
+    <div className="tc">
+      <div className="th2"><div className="sb2"><span>🔍</span><input placeholder="Buscar toma..." value={q} onChange={e=>setQ(e.target.value)}/></div></div>
+      {ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Código</th><th>Nombre</th><th>Canal</th><th>C.Aut.</th><th>C.Med.</th><th>% Uso</th><th>Últ.Medición</th><th>Estado</th><th>Acc.</th></tr></thead>
+      <tbody>{filtered.map(t=>{const p=pct(t.caudal_medido,t.caudal_autorizado);const cls=p>=90?'bad':p>=70?'warn':'';return <tr key={t.id}><td><strong>{t.codigo}</strong></td><td>{t.nombre}</td><td style={{fontSize:11}}>{t.canales?.nombre||'—'}</td><td>{fmt(t.caudal_autorizado)}</td><td>{fmt(t.caudal_medido)}</td><td><div className="cmp-bar"><div className="cmp-bar-track"><div className={`cmp-bar-fill ${cls}`} style={{width:`${p}%`}}/></div><span style={{fontSize:10,width:32}}>{p}%</span></div></td><td>{fmtDate(t.fecha_ultima_medicion)}</td><td><Badge v={t.estado} map={estadoCanalMap}/></td><td><button className="btn bo btn-sm" onClick={()=>{setForm({...t,canal_id:t.canal_id});setModal('edit')}}>✏️</button></td></tr>;})}
+      </tbody></table>}
+    </div>
+    {(modal==='new'||modal==='edit')&&<Modal title={modal==='new'?'Nueva Toma':'Editar Toma'} onClose={()=>setModal(null)}>
+      <div className="mbody">
+        <div className="fg-row"><F lbl="Código *" k="codigo"/><F lbl="Nombre *" k="nombre"/></div>
+        <div className="fg"><label>Canal asociado</label><select value={form.canal_id||''} onChange={e=>setForm(p=>({...p,canal_id:e.target.value||null}))}><option value="">— Seleccionar —</option>{canales.map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nombre}</option>)}</select></div>
+        <div className="fg-row"><F lbl="Comisión" k="comision"/><F lbl="Comité" k="comite"/></div>
+        <F lbl="Ubicación" k="ubicacion"/>
+        <div className="fg-row"><F lbl="Caudal autorizado" k="caudal_autorizado" type="number"/><F lbl="Caudal medido" k="caudal_medido" type="number"/></div>
+        <div className="fg-row"><F lbl="Fecha última medición" k="fecha_ultima_medicion" type="date"/><F lbl="Responsable" k="responsable_medicion"/></div>
+        <F lbl="Estado" k="estado" opts={[{v:'activo',l:'Activo'},{v:'inactivo',l:'Inactivo'},{v:'mantenimiento',l:'Mantenimiento'}]}/>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bp" onClick={save} disabled={saving}>{saving?'Guardando...':'💾 Guardar'}</button></div>
+    </Modal>}
+  </div>;
+}
+function Pagos(){
+  const[deudas,setDeudas]=useState([]);const[pagos,setPagos]=useState([]);const[regantes,setRegantes]=useState([]);const[conceptos,setConceptos]=useState([]);
+  const[ld,setLd]=useState(true);const[tab,setTab]=useState('deudas');const[msg,setMsg]=useState(null);
+  const[modal,setModal]=useState(null);const[form,setForm]=useState({});const[saving,setSaving]=useState(false);const[q,setQ]=useState('');
+  const load=useCallback(async()=>{setLd(true);try{const[d,p,r,c]=await Promise.all([db.get('deudas','select=*,regantes(codigo,nombres,apellidos,razon_social),conceptos_pago(nombre)'),db.get('pagos','select=*,regantes(codigo,nombres,apellidos,razon_social)&order=created_at.desc'),db.get('regantes','select=id,codigo,nombres,apellidos,razon_social&estado=eq.activo'),db.get('conceptos_pago','select=*&activo=eq.true')]);setDeudas(d);setPagos(p);setRegantes(r);setConceptos(c);}catch(e){setMsg({t:'e',v:e.message})}setLd(false);},[]);
+  useEffect(()=>{load();},[load]);
+  const nomReg=(r)=>r?.razon_social||(r?.nombres+' '+r?.apellidos)||'—';
+  const filteredD=deudas.filter(d=>{if(!q)return true;const s=q.toLowerCase();return nomReg(d.regantes).toLowerCase().includes(s)||(d.regantes?.codigo||'').toLowerCase().includes(s);});
+  const deudasDelReg=deudas.filter(d=>d.regante_id===parseInt(form.regante_id)&&d.estado==='pendiente');
+  const saveDeuda=async()=>{
+    if(!form.regante_id||!form.concepto_id||!form.periodo||!form.monto){setMsg({t:'e',v:'Faltan campos requeridos'});return}
+    setSaving(true);
+    try{const d={regante_id:parseInt(form.regante_id),concepto_id:parseInt(form.concepto_id),periodo:form.periodo,monto:parseFloat(form.monto),mora:parseFloat(form.mora||0),descuento:parseFloat(form.descuento||0),estado:form.estado||'pendiente',fecha_emision:form.fecha_emision||now(),fecha_vencimiento:form.fecha_vencimiento||null,observaciones:form.observaciones||null};
+    modal==='new-deuda'?await db.post('deudas',d):await db.patch('deudas',form.id,d);setMsg({t:'o',v:'Deuda guardada'});setModal(null);load();}
+    catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  const savePago=async()=>{
+    if(!form.regante_id||!form.monto_pagado){setMsg({t:'e',v:'Regante y monto requeridos'});return}
+    setSaving(true);
+    try{
+      const nro='REC-'+new Date().getFullYear()+'-'+String(pagos.length+1).padStart(4,'0');
+      await db.post('pagos',{regante_id:parseInt(form.regante_id),deuda_id:form.deuda_id?parseInt(form.deuda_id):null,monto_pagado:parseFloat(form.monto_pagado),medio_pago:form.medio_pago||'efectivo',fecha_pago:form.fecha_pago||now(),numero_recibo:nro,observaciones:form.observaciones||null});
+      if(form.deuda_id)await db.patch('deudas',form.deuda_id,{estado:'pagado'});
+      await db.post('recibos',{numero:nro,regante_id:parseInt(form.regante_id),monto_total:parseFloat(form.monto_pagado),concepto:form.concepto_libre||'Pago registrado',estado:'emitido'});
+      setMsg({t:'o',v:`Pago registrado. Recibo: ${nro}`});setModal(null);load();
+    }catch(e){setMsg({t:'e',v:'Error: '+e.message})}setSaving(false);
+  };
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Pagos y Deudas</div><div className="pg-sub">Gestión financiera</div></div>
+    <div className="btns"><button className="btn bp" onClick={()=>{setForm({fecha_emision:now(),estado:'pendiente'});setModal('new-deuda')}}>+ Generar Deuda</button><button className="btn bs" onClick={()=>{setForm({fecha_pago:now(),medio_pago:'efectivo'});setModal('new-pago')}}>💰 Registrar Pago</button></div></div>
+    {msg&&<div className={`alert alert-${msg.t==='o'?'ok':'err'}`}>{msg.v}<button style={{float:'right',background:'none',border:'none',cursor:'pointer'}} onClick={()=>setMsg(null)}>✕</button></div>}
+    <div className="tabs"><div className={`tab ${tab==='deudas'?'active':''}`} onClick={()=>setTab('deudas')}>Deudas ({deudas.length})</div><div className={`tab ${tab==='pagos'?'active':''}`} onClick={()=>setTab('pagos')}>Pagos ({pagos.length})</div></div>
+    {tab==='deudas'&&<div className="tc">
+      <div className="th2"><div className="sb2"><span>🔍</span><input placeholder="Buscar regante..." value={q} onChange={e=>setQ(e.target.value)}/></div><div style={{fontSize:11,color:'var(--g4)'}}>Pendiente total: <strong>{fmtCur(filteredD.filter(d=>d.estado==='pendiente').reduce((a,d)=>a+Number(d.total||0),0))}</strong></div></div>
+      {ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Regante</th><th>Concepto</th><th>Periodo</th><th>Monto</th><th>Mora</th><th>Total</th><th>Vcto.</th><th>Estado</th><th>Acc.</th></tr></thead>
+      <tbody>{filteredD.map(d=><tr key={d.id}><td style={{fontSize:11}}>{nomReg(d.regantes)}</td><td style={{fontSize:11}}>{d.conceptos_pago?.nombre||'—'}</td><td>{d.periodo}</td><td>{fmtCur(d.monto)}</td><td style={{color:d.mora>0?'var(--red)':''}}>{fmtCur(d.mora)}</td><td><strong>{fmtCur(d.total)}</strong></td><td>{fmtDate(d.fecha_vencimiento)}</td><td><Badge v={d.estado} map={estadoDeudaMap}/></td>
+      <td><div className="acts"><button className="btn bo btn-sm" onClick={()=>{setForm({...d,regante_id:d.regante_id,concepto_id:d.concepto_id});setModal('edit-deuda')}}>✏️</button>{d.estado==='pendiente'&&<button className="btn bs btn-sm" onClick={()=>{setForm({regante_id:d.regante_id,deuda_id:d.id,monto_pagado:d.total,fecha_pago:now(),medio_pago:'efectivo',concepto_libre:(d.conceptos_pago?.nombre||'')+' '+d.periodo});setModal('new-pago')}}>💰</button>}</div></td></tr>)}</tbody></table>}
+    </div>}
+    {tab==='pagos'&&<div className="tc">{ld?<div className="loading"><div className="spin"/></div>:
+      <table><thead><tr><th>Recibo</th><th>Regante</th><th>Monto</th><th>Medio</th><th>Fecha</th><th>Obs.</th></tr></thead>
+      <tbody>{pagos.map(p=><tr key={p.id}><td><strong>{p.numero_recibo||'—'}</strong></td><td style={{fontSize:11}}>{nomReg(p.regantes)}</td><td style={{fontWeight:700,color:'var(--grn)'}}>{fmtCur(p.monto_pagado)}</td><td><Badge v={p.medio_pago} map={medPagoMap}/></td><td>{fmtDate(p.fecha_pago)}</td><td style={{fontSize:11}}>{p.observaciones||'—'}</td></tr>)}</tbody></table>}
+    </div>}
+    {(modal==='new-deuda'||modal==='edit-deuda')&&<Modal title={modal==='new-deuda'?'Generar Deuda':'Editar Deuda'} onClose={()=>setModal(null)}>
+      <div className="mbody">
+        <div className="fg"><label>Regante *</label><select value={form.regante_id||''} onChange={e=>setForm(p=>({...p,regante_id:e.target.value}))}><option value="">— Seleccionar —</option>{regantes.map(r=><option key={r.id} value={r.id}>{r.codigo} — {nomReg(r)}</option>)}</select></div>
+        <div className="fg"><label>Concepto *</label><select value={form.concepto_id||''} onChange={e=>{const c=conceptos.find(x=>x.id===parseInt(e.target.value));setForm(p=>({...p,concepto_id:e.target.value,monto:c?.monto_base||p.monto}))}}><option value="">— Seleccionar —</option>{conceptos.map(c=><option key={c.id} value={c.id}>{c.nombre} (S/ {c.monto_base})</option>)}</select></div>
+        <div className="fg-row"><div className="fg"><label>Periodo *</label><input value={form.periodo||''} onChange={e=>setForm(p=>({...p,periodo:e.target.value}))} placeholder="2026-05"/></div><div className="fg"><label>Monto *</label><input type="number" value={form.monto||''} onChange={e=>setForm(p=>({...p,monto:e.target.value}))}/></div></div>
+        <div className="fg-row"><div className="fg"><label>Mora</label><input type="number" value={form.mora||0} onChange={e=>setForm(p=>({...p,mora:e.target.value}))}/></div><div className="fg"><label>Descuento</label><input type="number" value={form.descuento||0} onChange={e=>setForm(p=>({...p,descuento:e.target.value}))}/></div></div>
+        <div className="fg-row"><div className="fg"><label>Fecha emisión</label><input type="date" value={form.fecha_emision||''} onChange={e=>setForm(p=>({...p,fecha_emision:e.target.value}))}/></div><div className="fg"><label>Fecha vencimiento</label><input type="date" value={form.fecha_vencimiento||''} onChange={e=>setForm(p=>({...p,fecha_vencimiento:e.target.value}))}/></div></div>
+        <div className="fg"><label>Estado</label><select value={form.estado||'pendiente'} onChange={e=>setForm(p=>({...p,estado:e.target.value}))}><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option><option value="parcial">Parcial</option><option value="anulado">Anulado</option></select></div>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bp" onClick={saveDeuda} disabled={saving}>{saving?'Guardando...':'💾 Guardar'}</button></div>
+    </Modal>}
+    {modal==='new-pago'&&<Modal title="Registrar Pago" onClose={()=>setModal(null)}>
+      <div className="mbody">
+        <div className="fg"><label>Regante *</label><select value={form.regante_id||''} onChange={e=>setForm(p=>({...p,regante_id:e.target.value,deuda_id:''}))}>  <option value="">— Seleccionar —</option>{regantes.map(r=><option key={r.id} value={r.id}>{r.codigo} — {nomReg(r)}</option>)}</select></div>
+        {form.regante_id&&deudasDelReg.length>0&&<div className="fg"><label>Aplicar a deuda</label><select value={form.deuda_id||''} onChange={e=>{const d=deudas.find(x=>x.id===parseInt(e.target.value));setForm(p=>{const n={...p,deuda_id:e.target.value};if(d){n.monto_pagado=d.total;n.concepto_libre=(d.conceptos_pago?.nombre||'')+' '+d.periodo}return n})}}><option value="">— Sin deuda específica —</option>{deudasDelReg.map(d=><option key={d.id} value={d.id}>{d.conceptos_pago?.nombre} {d.periodo} — {fmtCur(d.total)}</option>)}</select></div>}
+        <div className="fg-row"><div className="fg"><label>Monto *</label><input type="number" value={form.monto_pagado||''} onChange={e=>setForm(p=>({...p,monto_pagado:e.target.value}))}/></div><div className="fg"><label>Medio de pago</label><select value={form.medio_pago||'efectivo'} onChange={e=>setForm(p=>({...p,medio_pago:e.target.value}))}><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="deposito">Depósito</option><option value="cheque">Cheque</option></select></div></div>
+        <div className="fg"><label>Fecha</label><input type="date" value={form.fecha_pago||''} onChange={e=>setForm(p=>({...p,fecha_pago:e.target.value}))}/></div>
+        <div className="fg"><label>Concepto (recibo)</label><input value={form.concepto_libre||''} onChange={e=>setForm(p=>({...p,concepto_libre:e.target.value}))}/></div>
+        <div className="fg"><label>Observaciones</label><textarea value={form.observaciones||''} onChange={e=>setForm(p=>({...p,observaciones:e.target.value}))}/></div>
+      </div>
+      <div className="mfoot"><button className="btn bg2" onClick={()=>setModal(null)}>Cancelar</button><button className="btn bs" onClick={savePago} disabled={saving}>{saving?'Procesando...':'💰 Registrar Pago'}</button></div>
+    </Modal>}
+  </div>;
+}
+function Reportes(){
+  const[data,setData]=useState({regantes:[],parcelas:[],deudas:[],pagos:[]});const[ld,setLd]=useState(true);
+  useEffect(()=>{Promise.all([db.get('regantes','select=*'),db.get('parcelas','select=*,regantes(codigo,nombres,apellidos,razon_social)'),db.get('deudas','select=*,regantes(codigo,nombres,apellidos,razon_social),conceptos_pago(nombre)'),db.get('pagos','select=*,regantes(codigo,nombres,apellidos,razon_social)')]).then(([r,p,d,pg])=>{setData({regantes:r,parcelas:p,deudas:d,pagos:pg});setLd(false)}).catch(()=>setLd(false));},[]);
+  const nomReg=(r)=>r?.razon_social||(r?.nombres+' '+r?.apellidos)||'—';
+  const pendientes=data.deudas.filter(d=>d.estado==='pendiente');
+  if(ld)return <div className="loading"><div className="spin"/></div>;
+  return <div>
+    <div className="pg-hdr"><div><div className="pg-title">Reportes</div><div className="pg-sub">Resúmenes del sistema</div></div></div>
+    <div className="stat-grid" style={{gridTemplateColumns:'repeat(4,1fr)'}}>
+      <div className="sc"><div className="sl">Regantes</div><div className="sv">{data.regantes.length}</div><div className="ss">{data.regantes.filter(r=>r.estado==='activo').length} activos</div></div>
+      <div className="sc acc"><div className="sl">Parcelas</div><div className="sv">{data.parcelas.length}</div><div className="ss">{data.parcelas.reduce((a,p)=>a+Number(p.area_total||0),0).toFixed(1)} ha totales</div></div>
+      <div className="sc grn"><div className="sl">Recaudación</div><div className="sv">{fmtCur(data.pagos.reduce((a,p)=>a+Number(p.monto_pagado||0),0))}</div><div className="ss">{data.pagos.length} pagos</div></div>
+      <div className="sc red"><div className="sl">Deuda pendiente</div><div className="sv">{fmtCur(pendientes.reduce((a,d)=>a+Number(d.total||0),0))}</div><div className="ss">{pendientes.length} deudas</div></div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>📋 Padrón de Regantes</div>
+        <table><thead><tr><th>Código</th><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>{data.regantes.slice(0,8).map(r=><tr key={r.id}><td>{r.codigo}</td><td style={{fontSize:11}}>{nomReg(r)}</td><td style={{fontSize:11}}>{r.comision||'—'}</td><td><Badge v={r.estado} map={estadoRegMap}/></td></tr>)}</tbody></table>
+      </div></div>
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>💸 Morosidad</div>
+        <table><thead><tr><th>Regante</th><th>Periodo</th><th>Total</th></tr></thead><tbody>{pendientes.slice(0,8).map(d=><tr key={d.id}><td style={{fontSize:11}}>{nomReg(d.regantes)}</td><td>{d.periodo}</td><td style={{fontWeight:700,color:'var(--red)'}}>{fmtCur(d.total)}</td></tr>)}</tbody></table>
+      </div></div>
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>🌱 Parcelas</div>
+        <table><thead><tr><th>Código</th><th>Regante</th><th>Área</th><th>Cultivo</th></tr></thead><tbody>{data.parcelas.slice(0,8).map(p=><tr key={p.id}><td>{p.codigo}</td><td style={{fontSize:11}}>{nomReg(p.regantes)}</td><td>{fmt(p.area_total)} ha</td><td style={{fontSize:11}}>{p.cultivo_principal||'—'}</td></tr>)}</tbody></table>
+      </div></div>
+      <div className="card"><div className="cb"><div style={{fontWeight:700,fontSize:13,marginBottom:12}}>💰 Últimos Pagos</div>
+        <table><thead><tr><th>Recibo</th><th>Regante</th><th>Monto</th><th>Fecha</th></tr></thead><tbody>{data.pagos.slice(0,8).map(p=><tr key={p.id}><td style={{fontSize:11}}>{p.numero_recibo||'—'}</td><td style={{fontSize:11}}>{nomReg(p.regantes)}</td><td style={{fontWeight:700,color:'var(--grn)'}}>{fmtCur(p.monto_pagado)}</td><td>{fmtDate(p.fecha_pago)}</td></tr>)}</tbody></table>
+      </div></div>
+    </div>
+  </div>;
+}
+const MENU=[
+  {id:'dashboard',icon:'📊',label:'Dashboard',sec:'Principal'},
+  {id:'regantes',icon:'👥',label:'Padrón de Regantes',sec:'Gestión'},
+  {id:'parcelas',icon:'🌱',label:'Parcelas',sec:'Gestión'},
+  {id:'canales',icon:'💧',label:'Canales',sec:'Infraestructura'},
+  {id:'tomas',icon:'🚰',label:'Tomas de Agua',sec:'Infraestructura'},
+  {id:'pagos',icon:'💰',label:'Pagos y Deudas',sec:'Finanzas'},
+  {id:'reportes',icon:'📈',label:'Reportes',sec:'Reportes'},
+];
+const TITLES={dashboard:'Dashboard',regantes:'Padrón de Regantes',parcelas:'Parcelas',canales:'Canales de Riego',tomas:'Tomas de Agua',pagos:'Pagos y Deudas',reportes:'Reportes'};
+function App(){
+  const[user,setUser]=useState(null);const[page,setPage]=useState('dashboard');
+  if(!user)return <Login onLogin={setUser}/>;
+  const secs=[...new Set(MENU.map(m=>m.sec))];
+  return <div className="app">
+    <div className="sb">
+      <div className="sb-logo"><div className="sb-badge">SIR NASCA</div><div className="sb-title">Sistema Integral de Riego</div><div className="sb-sub">Junta de Usuarios — Nasca, Ica</div></div>
+      {secs.map(sec=><div key={sec}><div className="nav-lbl">{sec}</div>{MENU.filter(m=>m.sec===sec).map(m=><div key={m.id} className={`ni ${page===m.id?'active':''}`} onClick={()=>setPage(m.id)}><span className="ico">{m.icon}</span>{m.label}</div>)}</div>)}
+      <div style={{marginTop:'auto',padding:'12px 14px',borderTop:'1px solid rgba(255,255,255,.1)'}}>
+        <div style={{fontSize:10,color:'rgba(255,255,255,.35)',marginBottom:4}}>BASE DE DATOS</div>
+        <div style={{fontSize:10,color:'rgba(255,255,255,.5)',display:'flex',alignItems:'center',gap:4}}><span className="conn-dot" style={{width:6,height:6}}/>Supabase · SIR-Nasca</div>
+      </div>
+    </div>
+    <div className="main">
+      <div className="hdr">
+        <div className="hdr-title">{TITLES[page]}</div>
+        <div className="hdr-r">
+          <div className="ubadge"><span>👤</span>{user.nombre} {user.apellido}<span className="rtag">{user.roles?.nombre||'Usuario'}</span></div>
+          <button className="btn bo btn-sm" onClick={()=>setUser(null)}>🚪 Salir</button>
+        </div>
+      </div>
+      <div className="content">
+        {page==='dashboard'&&<Dashboard user={user}/>}
+        {page==='regantes'&&<Regantes/>}
+        {page==='parcelas'&&<Parcelas/>}
+        {page==='canales'&&<Canales/>}
+        {page==='tomas'&&<Tomas/>}
+        {page==='pagos'&&<Pagos/>}
+        {page==='reportes'&&<Reportes/>}
+      </div>
+    </div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
